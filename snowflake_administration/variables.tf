@@ -53,6 +53,8 @@ variable "transactRxRoles" {
         targetObjects = map(object({
           object_type = string
           privileges  = list(string)
+          // Omit for a bare identifier. Use [] for a procedure or function with no arguments.
+          argument_types = optional(list(string), null)
         }))
         //Plural object types (e.g. "TABLES", "MODELS") whose FUTURE objects in this schema are owned
         //by this role. Snowflake allows ONE future-ownership grant per object type per schema.
