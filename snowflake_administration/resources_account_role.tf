@@ -459,6 +459,10 @@ locals {
             name_object = name_object
             object_type = sObjTarget.object_type
             privileges  = sObjTarget.privileges
+            signature = (
+              sObjTarget.argument_types != null && contains(["PROCEDURE", "FUNCTION"], upper(sObjTarget.object_type))
+              ? "(${join(", ", sObjTarget.argument_types)})" : ""
+            )
           }
         ]
       ]
@@ -480,7 +484,7 @@ resource "snowflake_grant_privileges_to_account_role" "schema_object_grants_targ
   account_role_name = each.value.name_role
   on_schema_object {
     object_type = each.value.object_type
-    object_name = "\"${each.value.name_db}\".\"${each.value.name_schema}\".\"${each.value.name_object}\""
+    object_name = "\"${each.value.name_db}\".\"${each.value.name_schema}\".\"${each.value.name_object}\"${each.value.signature}"
   }
 }
 

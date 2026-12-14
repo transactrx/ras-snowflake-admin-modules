@@ -1,5 +1,4 @@
-# Mocked plan at the module root: "ALL PRIVILEGES" in a privileges list is sent as all_privileges = true (v2.3.0),
-# any other list is passed through unchanged. No Snowflake login needed. Run before cutting a tag.
+# Mocked plans for privilege lists and account-role target names. No Snowflake login needed.
 mock_provider "snowflake" {}
 mock_provider "snowflake" { alias = "accountadmin" }
 mock_provider "snowflake" { alias = "securityadmin" }
@@ -31,7 +30,31 @@ variables {
               privileges    = ["USAGE", "MONITOR"]
               allObjects    = { TABLES = { privileges = ["SELECT", "INSERT"] } }
               futureObjects = {}
-              targetObjects = {}
+              targetObjects = {
+                REGISTER_CACHE = {
+                  object_type    = "PROCEDURE"
+                  argument_types = ["VARCHAR", "VARCHAR", "VARCHAR"]
+                  privileges     = ["USAGE"]
+                }
+                LOOKUP = {
+                  object_type    = "FUNCTION"
+                  argument_types = ["NUMBER", "VARCHAR"]
+                  privileges     = ["USAGE"]
+                }
+                GET_COUNT = {
+                  object_type    = "FUNCTION"
+                  argument_types = []
+                  privileges     = ["USAGE"]
+                }
+                EXISTING_PROC = {
+                  object_type = "PROCEDURE"
+                  privileges  = ["USAGE"]
+                }
+                ITEMS = {
+                  object_type = "TABLE"
+                  privileges  = ["SELECT"]
+                }
+              }
             }
           }
         }
@@ -53,6 +76,31 @@ variables {
         }
       }
     }
+  }
+}
+
+run "target_signatures_v2_4_0" {
+  command = plan
+
+  assert {
+    condition     = one(snowflake_grant_privileges_to_account_role.schema_object_grants_target["ROLE_EXAMPLE-DB_EXAMPLE-LIST_SCHEMA-REGISTER_CACHE"].on_schema_object).object_name == "\"DB_EXAMPLE\".\"LIST_SCHEMA\".\"REGISTER_CACHE\"(VARCHAR, VARCHAR, VARCHAR)"
+    error_message = "The procedure signature must follow the quoted identifier and preserve repeated types."
+  }
+  assert {
+    condition     = one(snowflake_grant_privileges_to_account_role.schema_object_grants_target["ROLE_EXAMPLE-DB_EXAMPLE-LIST_SCHEMA-LOOKUP"].on_schema_object).object_name == "\"DB_EXAMPLE\".\"LIST_SCHEMA\".\"LOOKUP\"(NUMBER, VARCHAR)"
+    error_message = "Function argument types must retain their order."
+  }
+  assert {
+    condition     = one(snowflake_grant_privileges_to_account_role.schema_object_grants_target["ROLE_EXAMPLE-DB_EXAMPLE-LIST_SCHEMA-GET_COUNT"].on_schema_object).object_name == "\"DB_EXAMPLE\".\"LIST_SCHEMA\".\"GET_COUNT\"()"
+    error_message = "An explicit empty list must render a zero-argument signature."
+  }
+  assert {
+    condition     = one(snowflake_grant_privileges_to_account_role.schema_object_grants_target["ROLE_EXAMPLE-DB_EXAMPLE-LIST_SCHEMA-EXISTING_PROC"].on_schema_object).object_name == "\"DB_EXAMPLE\".\"LIST_SCHEMA\".\"EXISTING_PROC\""
+    error_message = "A procedure with omitted argument_types must keep its original name without parentheses."
+  }
+  assert {
+    condition     = one(snowflake_grant_privileges_to_account_role.schema_object_grants_target["ROLE_EXAMPLE-DB_EXAMPLE-LIST_SCHEMA-ITEMS"].on_schema_object).object_name == "\"DB_EXAMPLE\".\"LIST_SCHEMA\".\"ITEMS\""
+    error_message = "Omitting argument_types must preserve the original target name."
   }
 }
 

@@ -2,7 +2,7 @@
 
 Shared Terraform modules for the `ras-snowflake-admin-*` projects: security, access, workloads, users and platform. These projects were split out of `SnowflakeWHAdministration`; the plan is in `SnowflakeWHAdministration/docs/refactor_plan/`.
 
-**Status:** `snowflake_administration-v1.0.0`, `-v1.1.0` and `-v2.0.0`. The five `ras-snowflake-admin-*` projects pin `-v1.1.0` and move to `-v2.0.0` next.
+**Next release** `snowflake_administration-v2.4.0` adds procedure and function signatures to account-role grants. After tagging, `ras-snowflake-admin-access` should bump its pin to use this feature. See the [module release notes](./snowflake_administration/README.md).
 
 ## Modules
 
